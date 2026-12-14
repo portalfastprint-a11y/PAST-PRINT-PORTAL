@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAST PRINT PORTAL</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <header class="top">
+    <div>
+      <div class="brand">FAST PRINT <b>PORTAL</b></div>
+      <small>Online Printing & Retailer Services</small>
+    </div>
+    <div>
+      <small id="topUser" style="margin-right: 10px;"></small>
+    </div>
+  </header>
+
+  <!-- Authentication Section -->
+  <div id="auth" class="auth card">
+    <h1>पोर्टल में आपका स्वागत है</h1>
+    <p class="muted">Retailer Login या नया Retailer Registration करें।</p>
+    <p id="authMsg" class="msg"></p>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-auth="login">Login</button>
+      <button type="button" class="tab" data-auth="signup">Registration</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required placeholder="अपना ईमेल डालें">
+      <label>Password</label>
+      <input type="password" id="loginPass" required placeholder="पासवर्ड डालें">
+      <button type="submit" class="primary">Login</button>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" class="hide">
+      <label>पूरा नाम</label>
+      <input type="text" id="fullName" required placeholder="अपना पूरा नाम लिखें">
+      <label>दुकान / सेंटर का नाम</label>
+      <input type="text" id="shopName" required placeholder="दुकान या सेंटर का नाम">
+      <label>मोबाइल नंबर</label>
+      <input type="tel" id="mobile" required placeholder="10 अंकों का मोबाइल नंबर">
+      <label>Email</label>
+      <input type="email" id="signupEmail" required placeholder="ईमेल पता">
+      <label>Password (कम से कम 8 अक्षर)</label>
+      <input type="password" id="signupPass" minlength="8" required placeholder="पासवर्ड बनाएं">
+      <button type="submit" class="primary">Registration करें — ₹10</button>
+      <p class="muted tiny" style="margin-top: 10px;">
+        Registration के बाद Admin आपके ₹10 भुगतान और अकाउंट को verify करके activate करेगा।
+      </p>
+    </form>
+  </div>
+
+  <!-- Main Application Section -->
+  <main id="app" class="hide">
+    <nav class="nav">
+      <button type="button" class="active" data-page="dashPage">Dashboard</button>
+      <button type="button" data-page="servicesPage">Services</button>
+      <button type="button" data-page="walletPage">Wallet</button>
+      <button type="button" data-page="ordersPage">Orders</button>
+      <button type="button" id="adminNav" class="hide" data-page="adminPage">Admin</button>
+      <button type="button" id="logout" class="logout">Logout</button>
+    </nav>
+
+    <div id="accountNotice" class="notice hide"></div>
+
+    <!-- Dashboard Page -->
+    <section id="dashPage" class="page">
+      <div class="welcome">
+        <div>
+          <h1 id="hello">नमस्ते</h1>
+          <p class="muted">FAST PRINT PORTAL में आपका स्वागत है।</p>
+        </div>
+        <span id="status" class="status">Checking...</span>
+      </div>
+
+      <div class="stats">
+        <div class="card">
+          <span class="muted">Wallet Balance</span>
+          <strong id="balance">₹0.00</strong>
+        </div>
+        <div class="card">
+          <span class="muted">कुल Orders</span>
+          <strong id="orderCount">0</strong>
+        </div>
+        <div class="card">
+          <span class="muted">Account</span>
+          <strong id="roleLabel">Retailer</strong>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h2 style="font-size: 18px; margin-top: 0;">मुख्य सेवाएँ</h2>
+        <div id="dashServices" class="serviceGrid"></div>
+      </div>
+    </section>
+
+    <!-- Services Page -->
+    <section id="servicesPage" class="page hide">
+      <div class="card">
+        <h1>Services</h1>
+        <p class="muted">सेवा चुनकर काम का अनुरोध दर्ज करें। शुल्क Wallet से कटेगा।</p>
+        <div id="serviceList" class="serviceGrid"></div>
+      </div>
+    </section>
+
+    <!-- Wallet Page -->
+    <section id="walletPage" class="page hide">
+      <div class="two">
+        <div class="card">
+          <h1>Wallet Recharge</h1>
+          <p class="muted">अपना Recharge amount डालें। Admin का QR/UPI नीचे दिखाई देगा।</p>
+          <div id="walletBalance" class="balance">₹0.00</div>
+          
+          <label>Recharge राशि (₹)</label>
+          <input type="number" id="rechargeAmount" min="10" placeholder="कम से कम ₹10">
+          <label>UPI Transaction ID / UTR</label>
+          <input type="text" id="utr" placeholder="12 अंकों का UTR नंबर">
+          <button type="button" id="submitRecharge" class="primary">Recharge Request भेजें</button>
+          <p id="walletMsg" class="msg"></p>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size: 18px; margin-top: 0;">Admin UPI QR</h2>
+          <div id="qrArea" class="qrbox">Admin ने अभी QR Code नहीं लगाया है।</div>
+          <p id="upiText" style="font-weight: bold; text-align: center; margin-top: 10px;"></p>
+          <p class="muted tiny">
+            भुगतान सीधे Admin के UPI-linked बैंक खाते में जाएगा। Wallet में राशि Admin के सत्यापन के बाद ही जुड़ेगी।
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 18px; margin-top: 0;">मेरी Recharge Requests</h2>
+        <div id="myRecharges"></div>
+      </div>
+    </section>
+
+    <!-- Orders Page -->
+    <section id="ordersPage" class="page hide">
+      <div class="card">
+        <h1>Order History</h1>
+        <div id="myOrders"></div>
+      </div>
+    </section>
+
+    <!-- Admin Page -->
+    <section id="adminPage" class="page hide">
+      <div class="welcome">
+        <h1>Admin Control Panel</h1>
+        <span class="status">ADMIN</span>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <h2 style="font-size: 18px; margin-top: 0;">UPI / QR Settings</h2>
+          <label>UPI ID</label>
+          <input type="text" id="setUpi" placeholder="example@upi">
+          <label>QR Code Image URL</label>
+          <input type="text" id="setQr" placeholder="https://...">
+          <button type="button" id="saveSettings" class="primary">Settings Save करें</button>
+          <p id="settingsMsg" class="msg"></p>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size: 18px; margin-top: 0;">नई Service जोड़ें</h2>
+          <label>Service का नाम</label>
+          <input type="text" id="newService" placeholder="उदा. PAN Card Print">
+          <label>Price (₹)</label>
+          <input type="number" id="newServicePrice" min="0" placeholder="उदा. 20">
+          <button type="button" id="addService" class="primary">Service जोड़ें</button>
+          <p id="serviceMsg" class="msg"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 18px; margin-top: 0;">Service Rates</h2>
+        <div id="adminServiceList"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 18px; margin-top: 0;">Pending Recharge Approvals</h2>
+        <div id="adminPending"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 18px; margin-top: 0;">Retailers</h2>
+        <div id="adminRetailers"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 18px; margin-top: 0;">All Orders</h2>
+        <div id="adminOrders"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    FAST PRINT PORTAL • सुरक्षित और अधिकृत दस्तावेज़ सेवाओं के लिए
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
