@@ -37,6 +37,7 @@ async function init() {
   if (session) {
     user = session.user;
     await loadApp();
+    f (user) { const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).single(); if (profile?.role === 'admin') { window.location.href = '/admin.html'; } else { window.location.href = '/retailer.html'; } }"
   }
   sb.auth.onAuthStateChange(async (_e, s) => {
     if (s && !user) {
