@@ -1,1 +1,0 @@
-console.log("Print Portal Loaded");
